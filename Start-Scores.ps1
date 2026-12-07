@@ -1,6 +1,7 @@
 ﻿param(
     [int]$Port = 8765,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$FirewallRule
 )
 
 # Server skor arcade kecil - leaderboard bersama untuk game di jaringan rumah.
@@ -66,6 +67,18 @@ function Get-LanIpAddress {
 }
 
 Initialize-Scores
+
+if ($FirewallRule) {
+    $ruleName = "Arcade Scores $Port"
+    try {
+        if (-not (Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue)) {
+            New-NetFirewallRule -DisplayName $ruleName -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port | Out-Null
+        }
+        Write-Host "  Aturan firewall '$ruleName' siap." -ForegroundColor Green
+    } catch {
+        Write-Host "  Gagal membuat aturan firewall (jalankan sebagai Admin): $($_.Exception.Message)" -ForegroundColor Red
+    }
+}
 
 $ip = Get-LanIpAddress
 Write-Host ''

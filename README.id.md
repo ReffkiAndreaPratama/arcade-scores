@@ -14,12 +14,14 @@ English: [README.md](README.md)
 ## Pemakaian
 
 ```powershell
-.\Start-Scores.ps1                 # port 8765 + buka browser
+.\Start-Scores.bat                # atau: powershell -ExecutionPolicy Bypass -File .\Start-Scores.ps1
 .\Start-Scores.ps1 -Port 9000      # port lain
 .\Start-Scores.ps1 -NoBrowser      # server saja (untuk tes / CI)
+.\Start-Scores.ps1 -FirewallRule   # tambah aturan firewall masuk (jalankan sebagai Admin)
 ```
 
-Buka `http://IP-PC:8765/` dari HP atau PC lain di Wi-Fi yang sama.
+Buka `http://IP-PC:8765/` dari HP atau PC lain di Wi-Fi yang sama. Jika perangkat
+lain tidak bisa terhubung, jalankan opsi `-FirewallRule` sekali sebagai Admin.
 
 ## API
 
