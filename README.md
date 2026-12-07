@@ -1,57 +1,50 @@
 # Arcade Scores
 
-A tiny shared leaderboard server for arcade games on your home network. Any
-device (phone, PC, game on another machine) can post a score over HTTP, and
-everyone sees the same top-10 board in the browser.
+Papan skor bersama untuk game di jaringan rumah - game dari perangkat mana pun
+(Godot, web, ESP32) bisa mengirim dan membaca skor lewat HTTP.
 
-![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
-![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE)
-![Dependencies: none](https://img.shields.io/badge/dependencies-none-success)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
-
-Bahasa Indonesia: [README.id.md](README.id.md)
-
-## Usage
+## Jalankan
 
 ```powershell
-.\Start-Scores.ps1                 # port 8765 + open the browser
-.\Start-Scores.ps1 -Port 9000      # custom port
-.\Start-Scores.ps1 -NoBrowser      # server only (for tests / CI)
+.\Start-Scores.bat
+# atau: powershell -ExecutionPolicy Bypass -File .\Start-Scores.ps1
 ```
 
-Open `http://<PC-IP>:8765/` from a phone or another PC on the same Wi-Fi.
+Buka `http://PC-IP:8765/` untuk melihat papan skor.
+Jika perangkat lain tidak bisa terhubung: `.\Start-Scores.ps1 -FirewallRule` sebagai Admin.
 
 ## API
 
-| Endpoint | Method | Body / query | Purpose |
-| --- | --- | --- | --- |
-| `/api/info` | GET | - | IP, port, hostname |
-| `/api/scores?game=<id>` | GET | - | Top 10 for a game |
-| `/api/scores` | POST | `{"game": "...", "name": "...", "score": 123}` | Submit a score |
+| Endpoint | Method | Body / Query |
+| --- | --- | --- |
+| `/api/scores?game=lari-kucing` | GET | top 10 skor game itu |
+| `/api/scores` | POST | `{"game":"lari-kucing","name":"Ani","score":120}` |
+| `/api/info` | GET | IP & port |
 
-The server keeps the best 20 entries per game (10 are shown). Scores are stored
-in `data/scores.json` (created automatically, never committed).
-
-### From a game
+Contoh:
 
 ```powershell
-Invoke-RestMethod http://192.168.1.36:8765/api/scores -Method Post -Body '{"game":"lari-kucing","name":"Reffki","score":42}' -ContentType application/json
+Invoke-RestMethod http://192.168.1.36:8765/api/scores -Method Post -Body '{"game":"lari-kucing","name":"Ani","score":120}' -ContentType application/json
 ```
 
-## Requirements
+## Integrasi Godot (Lari Kucing)
 
-- PowerShell 5.1+ (built into Windows 10/11)
-- No external dependencies
+Di `godot-mini-game/game.gd` ubah konstanta:
 
-## Tests
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Test-Scores.ps1
+```gdscript
+const SCORE_SERVER := "http://192.168.1.36:8765"   # kosongkan "" untuk offline
 ```
 
-The self test starts the server on a free port in a temporary folder and checks
-the API (submit, ranking, validation) and the static page.
+Game otomatis mengirim skor saat game over dan menampilkan **ONLINE TOP 5** di menu
+(bila server terjangkau).
 
-## License
+## Penyimpanan
 
-[MIT](LICENSE) © Reffki Andrea Pratama
+`data/scores.json` - maksimal 20 skor disimpan per game, 10 teratas ditampilkan.
+
+## Sudah diuji
+
+- Kirim 3 skor untuk `lari-kucing` dan 1 untuk `game-lain` - papan per game terpisah,
+  urut dari tertinggi (340, 230, 120).
+- Skor negatif dan request tanpa `game` ditolak 400.
+- Data tersimpan ke file dan terbaca lagi.
